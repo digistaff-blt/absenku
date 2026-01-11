@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Jurnal & Absensi</title>
+    
+    <link rel="icon" href="https://drive.google.com/thumbnail?id=1WYHFwnSkAhz66zwxnhdZ6On9G8MBTQZl&sz=s1000" type="image/x-icon">
+    <link rel="shortcut icon" href="https://drive.google.com/thumbnail?id=1WYHFwnSkAhz66zwxnhdZ6On9G8MBTQZl&sz=s1000" type="image/x-icon">
+    <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1WYHFwnSkAhz66zwxnhdZ6On9G8MBTQZl&sz=s1000">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        body { background-color: var(--bg); margin: 0; padding: 20px; font-family: 'Segoe UI', sans-serif; color: var(--text); }
+        .absensi-app { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        
+        /* LOGIN STYLE */
+        #view-login { text-align: center; padding: 20px; }
+        .login-input { width: 80%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+        .pin-input { letter-spacing: 5px; text-align: center; font-weight: bold; }
+        
+        /* LOGO STYLE */
+        .logo-sekolah-container { width: 140px; height: 140px; margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; background: transparent; }
+        .logo-sekolah-img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* HEADER & APP */
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        .guru-info { font-size: 0.9rem; }
+        .guru-nama { font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+        .guru-nip { color: #64748b; font-size: 0.85rem; }
+        
+        /* CONTROLS */
+        .control-panel { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .form-group { flex: 1; margin-bottom: 10px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.8rem; font-weight: 600; }
+        .form-control { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        textarea.form-control { resize: vertical; height: 60px; }
+        
+        /* BUTTONS */
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
+        .btn-primary { background-color: var(--primary); color: white; margin-top: 15px; }
+        .btn-success { background-color: #10b981; color: white; margin-top: 15px; }
+        .btn-warning { background-color: #f59e0b; color: white; margin-top: 15px; }
+        .btn-info { background-color: #0ea5e9; color: white; margin-top: 15px; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-secondary { background-color: #64748b; color: white; }
+        .btn:disabled { background-color: #cbd5e1; cursor: not-allowed; opacity: 0.7; }
+        
+        /* LIST SISWA */
+        .siswa-list { height: auto; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 15px; }
+        .siswa-item { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #f1f5f9; }
+        .siswa-info { flex: 1; }
+        .siswa-name { font-weight: 600; display: block; font-size: 0.9rem; }
+        .siswa-details { font-size: 0.75rem; color: #64748b; }
+        
+        /* RADIO BUTTONS */
+        .absen-options { display: flex; gap: 3px; flex-wrap: wrap; }
+        .radio-btn { display: none; }
+        .radio-label { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #e2e8f0; cursor: pointer; font-size: 0.65rem; font-weight: bold; transition: 0.2s; }
+        
+        .radio-btn[value="H"]:checked + .radio-label { background: #10b981; color: white; border-color: #10b981; }
+        .radio-btn[value="S"]:checked + .radio-label { background: #f59e0b; color: white; border-color: #f59e0b; }
+        .radio-btn[value="I"]:checked + .radio-label { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .radio-btn[value="A"]:checked + .radio-label { background: #ef4444; color: white; border-color: #ef4444; }
+        .radio-btn[value="T"]:checked + .radio-label { background: #8b5cf6; color: white; border-color: #8b5cf6; }
+        .radio-btn[value="B"]:checked + .radio-label { background: #1e293b; color: white; border-color: #1e293b; }
+        .radio-btn[value="D"]:checked + .radio-label { background: #ec4899; color: white; border-color: #ec4899; }
+
+        /* LOADING */
+        #loading-overlay, #loading-status { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; background: rgba(255,255,255,0.9); }
+        .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* STYLE LOGO REKAP (STANDARD GEAR) */
+        #loading-rekap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; background: rgba(255, 255, 255, 0.98); }
+        .gear-wrapper-red { position: relative; width: 180px; height: 180px; display: flex; justify-content: center; align-items: center; margin-bottom: 25px; }
+        .outer-gear-icon { font-size: 180px; color: #ef4444; position: absolute; animation: spin-slow 5s linear infinite; }
+        .custom-logo-center { width: 110px; height: 110px; object-fit: contain; position: absolute; border-radius: 50%; background: white; padding: 5px; z-index: 5; }
+        @keyframes spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* TABLE & STATUS STYLE */
+        #view-status-absen { display: none; }
+        .table-container { overflow-x: auto; margin-top: 15px; border: 1px solid #e2e8f0; border-radius: 8px; }
+        .status-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; white-space: nowrap; }
+        .status-table th, .status-table td { padding: 10px; border: 1px solid #e2e8f0; text-align: center; }
+        .status-table th { background-color: #f1f5f9; font-weight: 600; color: #475569; }
+        .status-table th:first-child, .status-table td:first-child { position: sticky; left: 0; background-color: white; z-index: 2; font-weight: bold; text-align: left; border-right: 2px solid #cbd5e1; }
+        .status-table th:first-child { z-index: 3; background-color: #f8fafc; }
+        
+        .status-card { display: flex; justify-content: space-between; align-items: center; background: white; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); cursor: pointer; border: 1px solid transparent; }
+        .status-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; color: black; display: flex; align-items: center; gap: 5px; }
+        .badge-belum { background-color: #fca5a5; } .badge-sudah { background-color: #86efac; } .badge-lock { background-color: #e2e8f0; color: #94a3b8; }
+        .st-name { font-weight: 600; font-size: 0.85rem; } .st-date { font-size: 0.75rem; color: #64748b; margin-top: 2px;}
+    </style>
+</head>
+<body>
+
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <div style="margin-top: 10px; font-weight: 600; color: #64748b;" id="loading-text">Memuat...</div>
+</div>
+
+<div id="loading-status">
+    <div class="spinner"></div>
+    <div style="margin-top: 10px; font-weight: 600; color: #64748b;">Mengecek Status...</div>
+</div>
+
+<div id="loading-rekap">
+    <div class="gear-wrapper-red">
+        <i class="fa-solid fa-gear outer-gear-icon"></i>
+        <img src="https://drive.google.com/thumbnail?id=1IQ7wtvRfVWK7tTGmEFPb_19i7BQeYKaY&sz=s1000" class="custom-logo-center" alt="Logo">
+    </div>
+    <div class="loading-msg" style="margin-top: 20px; font-weight:bold;">Memproses Rekapitulasi...</div>
+    <div class="loading-sub">Sistem sedang membuat file Excel bulanan.</div>
+</div>
+
+<div id="view-login">
+    <div class="absensi-app">
+        <div class="logo-sekolah-container">
+            <img src="https://drive.google.com/thumbnail?id=1WYHFwnSkAhz66zwxnhdZ6On9G8MBTQZl&sz=s1000" 
+                 class="logo-sekolah-img" 
+                 alt="Logo Sekolah"
+                 referrerpolicy="no-referrer">
+        </div>
+        
+        <h2 style="color: var(--primary); margin-top: 0;">🔐 Login Guru</h2>
+        <input type="text" id="login-nip" class="login-input" placeholder="Masukkan NIP" inputmode="numeric">
+        <p style="color: #64748b; font-size: 0.8rem; margin: 5px 0;">PIN = Jam Menit Saat Ini</p>
+        <input type="password" id="login-pin" class="login-input pin-input" maxlength="4" placeholder="••••">
+        <div style="margin: 10px 0; text-align: left; width: 80%; margin: 10px auto;">
+            <input type="checkbox" id="remember-me">
+            <label for="remember-me" style="font-size: 0.9rem; color: #475569;">Ingat Perangkat Ini</label>
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">MASUK</button>
+    </div>
+</div>
+
+<div id="view-app" style="display: none;">
+    <div class="absensi-app">
+        <div class="header">
+            <div class="guru-info">
+                <div class="guru-nama" id="disp-nama-guru">Nama Guru</div>
+                <div class="guru-nip" id="disp-nip-guru">NIP: -</div>
+            </div>
+            <button onclick="logout()" style="background:none; border:none; color:#ef4444; cursor:pointer;" title="Keluar">
+                <i class="fa-solid fa-right-from-bracket fa-lg"></i>
+            </button>
+        </div>
+
+        <div class="control-panel">
+            <div class="form-group" id="container-mapel" style="display:none;">
+                <label>Pilih Mata Pelajaran</label>
+                <select id="select_mapel" class="form-control"></select>
+            </div>
+            <input type="hidden" id="single_mapel_val"> 
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <select id="select_kelas" class="form-control" onchange="loadDataSiswa()">
+                        <option value="">-- Pilih --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <select id="tgl_absen" class="form-control" onchange="handleDateChange()">
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label>Materi / Bab</label>
+                    <input type="text" id="input_materi" class="form-control" placeholder="Contoh: Bab 1 Aljabar">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>Jam Ke-</label>
+                    <input type="text" id="input_jam" class="form-control" placeholder="1-2">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Uraian Kegiatan</label>
+                <textarea id="input_uraian" class="form-control" placeholder="Deskripsi kegiatan pembelajaran..."></textarea>
+            </div>
+        </div>
+
+        <div class="legend"><strong>Ket:</strong> H=Hadir S=Sakit I=Ijin A=Alpa T=Terlambat B=Bolos D=Dispen</div>
+        <div class="siswa-list" id="list-siswa"><div style="text-align: center; color: #64748b; padding: 20px;">Silakan pilih Kelas & Tanggal</div></div>
+
+        <button class="btn btn-primary" onclick="simpanAbsen()"><i class="fa-solid fa-floppy-disk"></i> SIMPAN PRESENSI</button>
+        <div style="display: flex; gap: 10px; margin-top: 15px; width: 100%;">
+    
+    <button id="btn-jurnal" 
+            class="btn btn-warning" 
+            style="flex: 1 1 0px; width: 0; padding: 12px 5px; font-size: 0.9rem;" 
+            onclick="buatJurnal()" disabled>
+        <i class="fa-solid fa-book-open"></i> BUAT JURNAL HARIAN
+    </button>
+    
+    <button id="btn-rekap-jurnal" 
+            class="btn" 
+            style="flex: 1 1 0px; width: 0; padding: 12px 5px; font-size: 0.9rem; background-color: #8b5cf6; color: white;" 
+            onclick="buatRekapJurnalMengajar()" disabled>
+        <i class="fa-solid fa-file-signature"></i> REKAP JURNAL MENGAJAR
+    </button>
+
+</div>
+
+        <div style="margin-top: 15px;">
+            <button class="btn btn-info" onclick="bukaHalamanStatus()"><i class="fa-solid fa-list-check"></i> CEK KETERISIAN ABSEN</button>
+        </div>
+        
+        <div class="divider"></div>
+        <button class="btn btn-success" onclick="buatRekap()"><i class="fa-solid fa-file-excel"></i> BUAT REKAP BULANAN</button>
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn btn-danger" onclick="logout()" style="flex:1;">LOGOUT</button>
+        </div>
+    </div>
+</div>
+
+<div id="view-status-absen" style="display: none;">
+    <div class="absensi-app">
+        <h3 style="text-align:center; border-bottom:1px solid #ddd; padding-bottom:10px;">STATUS KETERISIAN ABSEN<br><span style="font-size:0.9rem; font-weight:normal;">SISWA PER KELAS</span></h3>
+        
+        <div class="control-panel">
+            <div class="form-group">
+                <label>PILIH KELAS</label>
+                <select id="filter_kelas_status" class="form-control" onchange="renderStatusTable()">
+                    <option value="SEMUA KELAS">SEMUA KELAS</option>
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>TANGGAL MULAI</label>
+                    <input type="date" id="filter_tgl_mulai" class="form-control" onchange="renderStatusTable()">
+                </div>
+                <div class="form-group">
+                    <label>SAMPAI</label>
+                    <input type="date" id="filter_tgl_akhir" class="form-control" onchange="renderStatusTable()">
+                </div>
+            </div>
+        </div>
+
+        <div id="status-content" class="status-container">
+            <div style="text-align:center; color:#64748b;">Memuat Data...</div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+             <button class="btn btn-secondary" onclick="tutupHalamanStatus()" style="flex:1;">KEMBALI</button>
+             <button class="btn btn-danger" onclick="logout()" style="flex:1;">LOGOUT</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+
+<script>
+    // ============================================
+    // KONFIGURASI URL (URL ANDA SUDAH TERSIMPAN)
+    // ============================================
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwYTt9IYHppb8NZ2aNHBKGVdOpAC2ACT8HUKMG1orZG0h6wBLBC8NjIsvgRiUONidVsYA/exec";
+    const URL_FOLDER_REKAP = "https://drive.google.com/drive/folders/1Ic0kyLCG3A0ot6OrEyB3JJ3ppHyvlWJh?usp=sharing";
+
+    let CURRENT_USER = null; 
+    let DATA_SISWA = [];
+    let ALL_DATES = []; 
+    let PRESENSI_SAVED = false; 
+    let SETTING_KELAS = []; 
+    let STATUS_DB = {}; 
+
+    window.onload = function() {
+        const savedNip = localStorage.getItem("guru_nip");
+        const savedToken = localStorage.getItem("guru_token");
+        
+        let today = new Date().toISOString().split('T')[0];
+        document.getElementById('filter_tgl_mulai').value = today;
+        document.getElementById('filter_tgl_akhir').value = today;
+        document.getElementById('filter_tgl_mulai').setAttribute("max", today);
+        document.getElementById('filter_tgl_akhir').setAttribute("max", today);
+
+        if(savedNip && savedToken) {
+            document.getElementById("login-nip").value = savedNip;
+            const savedUser = JSON.parse(localStorage.getItem("guru_data") || "null");
+            if(savedUser) {
+                CURRENT_USER = savedUser;
+                showApp();
+            }
+        }
+        
+        const inputNip = document.getElementById("login-nip");
+        const inputPin = document.getElementById("login-pin");
+        function checkEnter(event) { if (event.key === "Enter") doLogin(); }
+        inputNip.addEventListener("keypress", checkEnter);
+        inputPin.addEventListener("keypress", checkEnter);
+    };
+
+    function doLogin() {
+        const nip = document.getElementById("login-nip").value;
+        const pin = document.getElementById("login-pin").value;
+        const remember = document.getElementById("remember-me").checked;
+        if(!nip || !pin) { swal("Error", "Isi NIP dan PIN!", "error"); return; }
+        const deviceId = Math.random().toString(36).substring(2, 15);
+        loading(true, "Memverifikasi...");
+        
+        fetch(URL_APPS_SCRIPT + `?action=login&nip=${nip}&pin=${pin}&deviceId=${deviceId}`)
+        .then(r => r.json())
+        .then(res => {
+            loading(false);
+            if(res.status === "success") {
+                CURRENT_USER = res.data; 
+                if(remember) {
+                    localStorage.setItem("guru_nip", nip);
+                    localStorage.setItem("guru_token", res.token);
+                    localStorage.setItem("guru_data", JSON.stringify(CURRENT_USER));
+                }
+                showApp();
+            } else {
+                document.getElementById("login-nip").value = "";
+                document.getElementById("login-pin").value = "";
+                document.getElementById("login-nip").focus();
+                swal("Login Gagal", res.message, "error");
+            }
+        }).catch(e => { loading(false); document.getElementById("login-nip").value = ""; document.getElementById("login-pin").value = ""; swal("Error", "Gagal koneksi server. Cek URL.", "error"); });
+    }
+    
+    function logout() { localStorage.clear(); location.reload(); }
+    
+    function showApp() {
+        document.getElementById("view-login").style.display = "none";
+        document.getElementById("view-app").style.display = "block";
+        document.getElementById("view-status-absen").style.display = "none";
+        
+        document.getElementById("disp-nama-guru").innerText = CURRENT_USER.nama;
+        document.getElementById("disp-nip-guru").innerText = "NIP: " + CURRENT_USER.nip;
+        
+        const mapelStr = String(CURRENT_USER.mapel);
+        const mapelArr = mapelStr.split(",").map(s => s.trim());
+        const selectMapel = document.getElementById("select_mapel");
+        const containerMapel = document.getElementById("container-mapel");
+        
+        if(mapelArr.length > 1) {
+            containerMapel.style.display = "block";
+            selectMapel.innerHTML = "";
+            mapelArr.forEach(m => { let opt = document.createElement("option"); opt.value = m; opt.text = m; selectMapel.add(opt); });
+        } else {
+            containerMapel.style.display = "none";
+            document.getElementById("single_mapel_val").value = mapelArr[0]; 
+        }
+
+        loadDaftarKelas();
+        loadDaftarTanggal();
+    }
+
+    function loading(show, msg="Memuat...") {
+        document.getElementById("loading-text").innerText = msg;
+        document.getElementById("loading-overlay").style.display = show ? "flex" : "none";
+    }
+
+    function loadDaftarKelas() {
+        fetch(URL_APPS_SCRIPT + "?action=getClasses").then(r => r.json()).then(res => {
+            let sel = document.getElementById("select_kelas");
+            sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+            if(res.status === 'success') {
+                res.classes.forEach(c => { let opt = document.createElement("option"); opt.value = c; opt.text = c; sel.add(opt); });
+            }
+        });
+    }
+
+    function loadDaftarTanggal() {
+        fetch(URL_APPS_SCRIPT + "?action=getDates").then(r => r.json()).then(res => {
+            ALL_DATES = res.dates || [];
+            renderDropdownTanggal(false);
+        });
+    }
+
+    function renderDropdownTanggal(showAll) {
+        let sel = document.getElementById("tgl_absen");
+        sel.innerHTML = ''; 
+        let today = new Date(); today.setHours(0,0,0,0); 
+        let recentDates = [], olderDates = [];
+        let reversedDates = [...ALL_DATES].reverse();
+        const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        reversedDates.forEach(dStr => {
+            let parts = dStr.split("-");
+            let displayFmt = parts[2] + "-" + parts[1] + "-" + parts[0]; 
+            let dObj = new Date(parts[0], parts[1]-1, parts[2]); 
+            if (dObj > today) return; 
+            let diffDays = Math.floor((today - dObj) / (1000 * 60 * 60 * 24)); 
+            if (diffDays <= 5) recentDates.push({val: displayFmt, txt: displayFmt}); 
+            else olderDates.push({val: displayFmt, txt: displayFmt, obj: dObj});
+        });
+
+        if(recentDates.length > 0) {
+            let grp = document.createElement("optgroup"); grp.label = "Terbaru";
+            recentDates.forEach(d => {
+                let opt = document.createElement("option"); opt.value = d.val; opt.text = d.txt;
+                let dTodayStr = ("0" + today.getDate()).slice(-2) + "-" + ("0" + (today.getMonth()+1)).slice(-2) + "-" + today.getFullYear();
+                if(d.val === dTodayStr) opt.selected = true;
+                grp.appendChild(opt);
+            });
+            sel.appendChild(grp);
+        }
+
+        if (showAll && olderDates.length > 0) {
+            let currentMonthLabel = "";
+            let currentGroup = null;
+            olderDates.forEach(item => {
+                let mIndex = item.obj.getMonth();
+                let y = item.obj.getFullYear();
+                let label = namaBulan[mIndex] + " " + y;
+                if (label !== currentMonthLabel) {
+                    currentMonthLabel = label;
+                    currentGroup = document.createElement("optgroup");
+                    currentGroup.label = label;
+                    sel.appendChild(currentGroup);
+                }
+                let opt = document.createElement("option"); opt.value = item.val; opt.text = item.txt;
+                currentGroup.appendChild(opt);
+            });
+        } else if (olderDates.length > 0) {
+            let optMore = document.createElement("option");
+            optMore.value = "SHOW_ALL"; optMore.text = "📂 Tampilkan Hari Lampau...";
+            sel.add(optMore);
+        }
+        if(sel.value && sel.value !== "SHOW_ALL") loadDataSiswa();
+    }
+
+    function handleDateChange() {
+        let sel = document.getElementById("tgl_absen");
+        if (sel.value === "SHOW_ALL") { renderDropdownTanggal(true); sel.focus(); } else { loadDataSiswa(); }
+    }
+
+    function loadDataSiswa() {
+        let kelas = document.getElementById("select_kelas").value;
+        let tgl = document.getElementById("tgl_absen").value;
+        document.getElementById("btn-jurnal").disabled = true;
+        PRESENSI_SAVED = false;
+        if(!kelas || !tgl || tgl === "SHOW_ALL") return;
+
+        loading(true, "Sinkronisasi Data...");
+        fetch(URL_APPS_SCRIPT + "?action=getSiswa&kelas=" + encodeURIComponent(kelas))
+        .then(r => r.json())
+        .then(res => {
+            if(res.status === 'success') {
+                DATA_SISWA = res.data;
+                renderListSiswa();
+                loadAbsenHarian(tgl, kelas); 
+            } else { loading(false); alert("Error: " + res.message); }
+        }).catch(e => { loading(false); alert("Gagal koneksi server!"); });
+    }
+
+    function renderListSiswa() {
+        let container = document.getElementById('list-siswa');
+        let html = "";
+        if(DATA_SISWA.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px;">Tidak ada siswa.</div>'; return; }
+        DATA_SISWA.forEach((s, idx) => {
+            html += `
+            <div class="siswa-item">
+                <div class="siswa-info"><span class="siswa-name">${s.absen}. ${s.nama}</span><span class="siswa-details">${s.nis} | ${s.lp}</span></div>
+                <div class="absen-options">
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="h_${idx}" value="H" checked><label class="radio-label" for="h_${idx}">H</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="s_${idx}" value="S"><label class="radio-label" for="s_${idx}">S</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="i_${idx}" value="I"><label class="radio-label" for="i_${idx}">I</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="a_${idx}" value="A"><label class="radio-label" for="a_${idx}">A</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="t_${idx}" value="T"><label class="radio-label" for="t_${idx}">T</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="b_${idx}" value="B"><label class="radio-label" for="b_${idx}">B</label>
+                    <input type="radio" class="radio-btn" name="st_${idx}" id="d_${idx}" value="D"><label class="radio-label" for="d_${idx}">D</label>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function loadAbsenHarian(tgl, kelas) {
+        DATA_SISWA.forEach((s, i) => { if(document.getElementById(`h_${i}`)) document.getElementById(`h_${i}`).checked = true; });
+        fetch(URL_APPS_SCRIPT + "?action=read&tanggal=" + tgl + "&kelas=" + encodeURIComponent(kelas))
+        .then(r => r.json())
+        .then(res => {
+            loading(false);
+            if(res.status === 'success' && res.data) {
+                res.data.forEach(item => {
+                    let idx = DATA_SISWA.findIndex(s => s.nis == item.nis);
+                    if(idx !== -1) {
+                        let btn = document.querySelector(`input[name="st_${idx}"][value="${item.status}"]`);
+                        if(btn) btn.checked = true;
+                        // MODIFIKASI: Kunci hanya jika status == 'B'. 'A' tidak dikunci.
+                        if (item.status === 'B') {
+                            let radios = document.getElementsByName(`st_${idx}`);
+                            for(let r=0; r<radios.length; r++) radios[r].disabled = true;
+                        } 
+                        else if (item.status === 'T') {
+                            let radioH = document.querySelector(`input[name="st_${idx}"][value="H"]`);
+                            if(radioH) radioH.disabled = true;
+                        }
+                    }
+                });
+            }
+        }).catch(e => loading(false));
+    }
+// ==========================================
+// FUNGSI SIMPAN ABSEN (VERSI SESUAI FILE ANDA)
+// ==========================================
+function simpanAbsen() {
+    // 1. Ambil Elemen Tombol
+    let btnSimpan = document.querySelector(".btn-primary"); // Tombol Simpan Presensi
+    // Atau jika Anda punya ID khusus untuk tombol: document.getElementById("btn_simpan");
+    
+    // 2. Ambil Data Kelas & Tanggal
+    let kelas = document.getElementById("select_kelas").value;
+    let tanggal = document.getElementById("tgl_absen").value;
+
+    // 3. Validasi Koneksi
+    if (!navigator.onLine) {
+        swal("Offline", "Anda sedang offline. Cek koneksi internet.", "error");
+        return;
+    }
+
+    // 4. Validasi Data Siswa (Menggunakan variabel global DATA_SISWA)
+    // Di file Anda, DATA_SISWA adalah array yang menyimpan data saat ini.
+    if (!DATA_SISWA || DATA_SISWA.length === 0) {
+        swal("Error", "Data siswa belum dimuat. Silakan pilih kelas lagi.", "warning");
+        return;
+    }
+
+    let dataAbsen = [];
+    let belumLengkap = false;
+
+    // LOOP LANGSUNG DARI DATA MEMORI (BUKAN SCRAPING HTML)
+    DATA_SISWA.forEach((siswa, index) => {
+        // Cari radio button berdasarkan index (sesuai renderListSiswa Anda: name="st_${idx}")
+        // Menggunakan querySelector untuk mencari radio yang CHECKED
+        let radioAktif = document.querySelector(`input[name="st_${index}"]:checked`);
+        
+        let status = "";
+        if (radioAktif) {
+            status = radioAktif.value;
+        }
+
+        if (status === "") {
+            belumLengkap = true;
+        } else {
+            // Kita pakai data dari DATA_SISWA langsung, jadi NIS & Nama pasti benar
+            dataAbsen.push({ 
+                nis: siswa.nis, 
+                nama: siswa.nama, 
+                status: status 
+            });
+        }
+    });
+
+    // 5. Cek Kelengkapan
+    if (belumLengkap) {
+        swal("Data Belum Lengkap", "Harap isi kehadiran semua siswa.", "warning");
+        return;
+    }
+
+    // 6. Siapkan Pengiriman Data
+    loading(true, "Menyimpan Data..."); // Pakai fungsi loading() bawaan web Anda
+    
+    let formData = new FormData();
+    formData.append("action", "save");
+    formData.append("data", JSON.stringify(dataAbsen));
+    formData.append("kelas", kelas);
+    formData.append("tanggal", tanggal);
+
+    // --- DATA JURNAL (DISESUAIKAN DENGAN ID DI FILE ANDA) ---
+    // Di file Anda: CURRENT_USER menyimpan data guru
+    let nipGuru = CURRENT_USER ? CURRENT_USER.nip : "";
+    let namaGuru = CURRENT_USER ? CURRENT_USER.nama : "";
+
+    formData.append("nip_guru", nipGuru);
+    formData.append("nama_guru", namaGuru);
+
+    // Ambil inputan jurnal (ID elemen sesuai file njajal index.txt)
+    let elMapel = document.getElementById("select_mapel") || document.getElementById("single_mapel_val");
+    let elJam = document.getElementById("input_jam");       // <-- ID ANDA: input_jam
+    let elMateri = document.getElementById("input_materi"); // <-- ID ANDA: input_materi
+    let elUraian = document.getElementById("input_uraian"); // <-- ID ANDA: input_uraian
+
+    formData.append("mapel", elMapel ? elMapel.value : "");
+    formData.append("jam", elJam ? elJam.value : "");
+    formData.append("materi", elMateri ? elMateri.value : "");
+    formData.append("uraian", elUraian ? elUraian.value : "");
+    // -------------------------------------------------------
+
+    // 7. Kirim ke Google Apps Script
+    fetch(URL_APPS_SCRIPT, { // Menggunakan variabel URL_APPS_SCRIPT yang ada di file Anda
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(res => {
+        loading(false);
+        if (res.status === "success") {
+            swal("Berhasil", "Data absensi & jurnal tersimpan.", "success")
+            .then(() => {
+                 // Opsional: Tutup atau reset
+                 if(typeof tutupHalamanStatus === "function") tutupHalamanStatus();
+            });
+            PRESENSI_SAVED = true; // Set flag sesuai file Anda
+          // ============================================================
+            // MULAI KODE BARU (Area Menghidupkan Tombol)
+            // ============================================================
+            
+            // 1. Hidupkan Tombol Kiri (Buat Jurnal)
+            let btnKiri = document.getElementById("btn-jurnal");
+            if(btnKiri) btnKiri.disabled = false; 
+
+            // 2. Hidupkan Tombol Kanan (Rekap Jurnal)
+            let btnKanan = document.getElementById("btn-rekap-jurnal");
+            if(btnKanan) btnKanan.disabled = false; 
+
+            // 3. PENTING: Jangan panggil loadDataSiswa() disini
+            // karena itu akan mematikan tombol lagi.
+            // Jika ada baris: loadDataSiswa(); -> HAPUS atau beri // depannya
+            
+            // ============================================================
+            // SELESAI KODE BARU
+            // ============================================================
+          
+        } else {
+            swal("Gagal", "Server: " + res.message, "error");
+        }
+    })
+    .catch(error => {
+        loading(false);
+        swal("Error", "Gagal koneksi: " + error.message, "error");
+    });
+}
+
+  function buatJurnal() {
+        if(!PRESENSI_SAVED) { swal("Info", "Simpan Presensi Terlebih Dahulu!", "warning"); return; }
+        const mapel = document.getElementById("container-mapel").style.display !== "none" ? document.getElementById("select_mapel").value : document.getElementById("single_mapel_val").value;
+        const materi = document.getElementById("input_materi").value;
+        const jam = document.getElementById("input_jam").value;
+        const uraian = document.getElementById("input_uraian").value;
+        const kelas = document.getElementById("select_kelas").value;
+        const tgl = document.getElementById("tgl_absen").value;
+        if(!mapel || !materi || !jam || !uraian) { swal("Data Belum Lengkap", "Mohon isi Materi, Jam, dan Uraian Kegiatan.", "warning"); return; }
+        let dataAbsenLengkap = [];
+        DATA_SISWA.forEach((s, i) => {
+            let v = document.querySelector(`input[name="st_${i}"]:checked`).value;
+            dataAbsenLengkap.push({ nis: s.nis, nama: s.nama, status: v });
+        });
+        let payload = {
+            action: "buatJurnal", nip: CURRENT_USER.nip, nama: CURRENT_USER.nama, mapel: mapel,
+            materi: materi, jam: jam, uraian: uraian, kelas: kelas, tanggal: tgl, absensi: dataAbsenLengkap
+        };
+        loading(true, "Membuat Jurnal Harian...");
+        fetch(URL_APPS_SCRIPT, { method: "POST", body: JSON.stringify(payload) })
+        .then(r => r.json()).then(res => {
+            loading(false);
+            if(res.status === "success") { swal("Sukses!", "Jurnal Berhasil Dibuat.", "success").then(() => { window.open(res.url, "_blank"); }); }
+            else { swal("Gagal", res.message, "error"); }
+        }).catch(e => { loading(false); swal("Error", "Gagal menghubungi server", "error"); });
+    }
+
+    function buatRekap() {
+        let kelas = document.getElementById("select_kelas").value;
+        if(!kelas) { swal("Info", "Pilih Kelas dulu!", "warning"); return; }
+        
+        let tglStr = document.getElementById("tgl_absen").value; 
+        if(!tglStr || tglStr === "SHOW_ALL") { swal("Info", "Pilih Tanggal dulu!", "warning"); return; }
+        
+        let parts = tglStr.split("-");
+        let bulan = parseInt(parts[1]); 
+        let tahun = parseInt(parts[2]);
+        
+        swal({ title: "Buat Laporan?", text: `Membuat file: ${kelas} - Bulan ${bulan} - ${tahun}`, icon: "info", buttons: ["Batal", "Buat"] }).then(yes => {
+            if(yes) {
+                loading(true, "Memproses Rekap Bulanan...");
+                fetch(URL_APPS_SCRIPT + `?action=rekap&kelas=${encodeURIComponent(kelas)}&bulan=${bulan}&tahun=${tahun}`)
+                .then(r => r.json()).then(res => {
+                    loading(false);
+                    if(res.status === "success") { swal("Sukses!", "Cek Folder Google Drive.", "success").then(() => { window.open(URL_FOLDER_REKAP, "_blank"); }); } 
+                    else { swal("Gagal", res.message, "error"); }
+                }).catch(e => { loading(false); swal("Error", "Gagal koneksi server", "error"); });
+            }
+        });
+    }
+
+    function bukaHalamanStatus() {
+        document.getElementById("view-app").style.display = "none";
+        document.getElementById("view-status-absen").style.display = "block";
+        
+        loading(true, "Mengambil Data Setting...");
+        fetch(URL_APPS_SCRIPT + "?action=getSettings")
+        .then(r => r.json())
+        .then(res => {
+            loading(false);
+            if(res.status === 'success') {
+                SETTING_KELAS = res.data;
+                let sel = document.getElementById("filter_kelas_status");
+                sel.innerHTML = '<option value="SEMUA KELAS">SEMUA KELAS</option>';
+                SETTING_KELAS.forEach(s => {
+                    let opt = document.createElement("option");
+                    opt.value = s.kelas; opt.text = s.kelas;
+                    sel.add(opt);
+                });
+                renderStatusTable();
+            } else { swal("Gagal", "Gagal ambil setting kelas", "error"); }
+        })
+        .catch(e => loading(false));
+    }
+
+    function tutupHalamanStatus() {
+        document.getElementById("view-status-absen").style.display = "none";
+        document.getElementById("view-app").style.display = "block";
+    }
+
+    function renderStatusTable() {
+        let tglMulai = document.getElementById('filter_tgl_mulai').value;
+        let tglAkhir = document.getElementById('filter_tgl_akhir').value;
+        let klsFilter = document.getElementById('filter_kelas_status').value;
+
+        if(!tglMulai || !tglAkhir) return;
+
+        let isRange = (tglMulai !== tglAkhir);
+        document.getElementById("loading-status").style.display = "flex";
+        let container = document.getElementById("status-content");
+        container.innerHTML = "";
+        
+        let timeStamp = new Date().getTime();
+
+        fetch(URL_APPS_SCRIPT + `?action=checkStatus&startDate=${tglMulai}&endDate=${tglAkhir}&kelas=${encodeURIComponent(klsFilter)}&_=${timeStamp}`)
+        .then(r => r.json())
+        .then(res => {
+            document.getElementById("loading-status").style.display = "none";
+            
+            if(res.status === 'success') {
+                STATUS_DB = res.data; 
+                let dateList = res.dateList || [];
+                
+                if (dateList.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; padding:20px; color:gray;">Tidak ada data tanggal di Database pada rentang ini.</div>`;
+                    return;
+                }
+                
+                if (isRange) {
+                    let html = `<div class="table-container"><table class="status-table">`;
+                    html += `<thead><tr><th style="min-width:120px; text-align:left; padding-left:15px;">Daftar Kelas</th>`;
+                    dateList.forEach(dStr => {
+                        let parts = dStr.split("-");
+                        let shortDate = `${parts[0]}/${parts[1]}`;
+                        html += `<th>${shortDate}</th>`;
+                    });
+                    html += `</tr></thead><tbody>`;
+
+                    SETTING_KELAS.forEach(setting => {
+                        let cls = setting.kelas;
+                        if(klsFilter !== "SEMUA KELAS" && klsFilter !== cls) return;
+
+                        html += `<tr><td>${cls}</td>`;
+                        dateList.forEach(tglStr => {
+                            let isFilled = (STATUS_DB[cls] && STATUS_DB[cls][tglStr]);
+                            let lockState = cekKunciOtomatis(setting, tglStr);
+                            
+                            let icon = "";
+                            let cellStyle = "cursor:pointer;"; 
+                            
+                            if (lockState.isLocked) {
+                                icon = `<i class="fa-solid fa-lock" style="color:#cbd5e1;" title="${lockState.reason}"></i>`;
+                                cellStyle = "cursor:not-allowed; background:#f8fafc;";
+                            } else if (isFilled) {
+                                icon = `<i class="fa-solid fa-circle-check" style="color:#22c55e; font-size:1.2rem;"></i>`;
+                            } else {
+                                icon = `<i class="fa-solid fa-circle-xmark" style="color:#ef4444; font-size:1.2rem;"></i>`;
+                            }
+                            
+                            let clickEvent = lockState.isLocked ? "" : `onclick="goToAbsen('${cls}', '${tglStr}')"`;
+                            html += `<td style="${cellStyle}" ${clickEvent}>${icon}</td>`;
+                        });
+                        html += `</tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                    html += `<div style="margin-top:15px; font-size:0.8rem; text-align:center; color:#64748b;"><span style="margin-right:15px"><i class="fa-solid fa-circle-check" style="color:#22c55e"></i> Sudah Absen</span><span style="margin-right:15px"><i class="fa-solid fa-circle-xmark" style="color:#ef4444"></i> Belum Absen</span><span><i class="fa-solid fa-lock" style="color:#cbd5e1"></i> Terkunci/Libur</span></div>`;
+                    container.innerHTML = html;
+                } 
+                else {
+                    let tglPilih = dateList[0];
+                    let html = `<div style="text-align:center; margin-bottom:15px; font-weight:bold;">Status Tanggal: ${tglPilih}</div>`;
+                    html += `<div class="status-col full-width">`;
+                    SETTING_KELAS.forEach(setting => {
+                        if(klsFilter !== "SEMUA KELAS" && klsFilter !== setting.kelas) return;
+                        let isFilled = (STATUS_DB[setting.kelas] && STATUS_DB[setting.kelas][tglPilih]);
+                        let lockState = cekKunciOtomatis(setting, tglPilih);
+                        html += createStatusCard(setting, tglPilih, isFilled, lockState);
+                    });
+                    html += `</div>`;
+                    container.innerHTML = html;
+                }
+
+            } else { container.innerHTML = "Gagal memuat data."; }
+        })
+        .catch(e => {
+            document.getElementById("loading-status").style.display = "none";
+        });
+    }
+
+    function cekKunciOtomatis(settingItem, tglStr) {
+        if (settingItem.status.toUpperCase() !== "AKTIF") return { isLocked: true, reason: "Kelas Non-Aktif" };
+        let parts = tglStr.split("-");
+        let dateAbsen = new Date(parts[2], parts[1] - 1, parts[0]);
+        let today = new Date();
+        let dateAbsenOnly = new Date(dateAbsen).setHours(0,0,0,0);
+        let todayOnly = new Date(today).setHours(0,0,0,0);
+
+        if (dateAbsenOnly < todayOnly) return { isLocked: false };
+        if (dateAbsenOnly > todayOnly) return { isLocked: true, reason: "Belum waktunya" };
+        if (dateAbsenOnly === todayOnly) {
+            let jamMasuk = parseInt(settingItem.jam.replace(".", "").replace(":", "")); 
+            let currentJam = today.getHours() * 100 + today.getMinutes(); 
+            if (currentJam < jamMasuk) return { isLocked: true, reason: "Belum jam masuk" };
+        }
+        return { isLocked: false };
+    }
+
+    function createStatusCard(settingItem, dateStr, isFilled, lockState) {
+        let badgeHtml = "";
+        if (lockState.isLocked) badgeHtml = `<div class="badge badge-lock"><i class="fa-solid fa-lock"></i> Terkunci</div>`; 
+        else if (isFilled) badgeHtml = `<div class="badge badge-sudah"><i class="fa-solid fa-check"></i> SUDAH</div>`;
+        else badgeHtml = `<div class="badge badge-belum"><i class="fa-solid fa-xmark"></i> BELUM</div>`;
+
+        let clickEvent = lockState.isLocked ? "" : `onclick="goToAbsen('${settingItem.kelas}', '${dateStr}')"`;
+        let cardStyle = lockState.isLocked ? "cursor:not-allowed; opacity:0.7;" : "";
+
+        return `
+        <div class="status-card" style="${cardStyle}" ${clickEvent}>
+            <div><div class="st-name">${settingItem.kelas}</div><div class="st-date">${dateStr}</div></div>
+            ${badgeHtml}
+        </div>`;
+    }
+
+    function goToAbsen(kelas, dateStr) {
+        tutupHalamanStatus();
+        let selKelas = document.getElementById("select_kelas");
+        selKelas.value = kelas;
+        let selTgl = document.getElementById("tgl_absen");
+        let optionExists = false;
+        for (let i = 0; i < selTgl.options.length; i++) {
+            if (selTgl.options[i].value === dateStr) { selTgl.selectedIndex = i; optionExists = true; break; }
+        }
+        if(!optionExists) {
+             let opt = document.createElement("option"); opt.value = dateStr; opt.text = dateStr; opt.selected = true; selTgl.add(opt);
+        } else { selTgl.value = dateStr; }
+        loadDataSiswa();
+    }
+  
+  function buatRekapJurnalMengajar() {
+        if(!CURRENT_USER) { swal("Error", "Anda belum login!", "error"); return; }
+        
+        swal({
+            title: "Rekap Jurnal Mengajar",
+            text: "Sistem akan menarik seluruh data mengajar Anda dari database dan menyusunnya ke dalam format Jurnal Bulanan.",
+            icon: "info",
+            buttons: ["Batal", "Proses"]
+        }).then(yes => {
+            if(yes) {
+                loading(true, "Menyusun Jurnal Mengajar...");
+                
+                // Panggil Backend
+                fetch(URL_APPS_SCRIPT + `?action=rekapJurnal&nip=${CURRENT_USER.nip}&nama=${encodeURIComponent(CURRENT_USER.nama)}`)
+                .then(r => r.json())
+                .then(res => {
+                    loading(false);
+                    if(res.status === "success") {
+                        swal("Berhasil!", "Jurnal Mengajar telah siap.", "success")
+                        .then(() => { 
+                            window.open(res.url, "_blank"); 
+                        });
+                    } else {
+                        swal("Gagal", res.message, "error");
+                    }
+                })
+                .catch(e => {
+                    loading(false);
+                    swal("Error", "Gagal koneksi ke server.", "error");
+                });
+            }
+        });
+    }
+  
+</script>
+
+</body>
+</html>
